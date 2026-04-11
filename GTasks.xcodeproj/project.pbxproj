@@ -14,6 +14,7 @@
 		A100000100000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000100000000000005 /* Assets.xcassets */; };
 		A100000100000000000006 /* GoogleTasksAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000100000000000008 /* GoogleTasksAPI.swift */; };
 		A100000100000000000007 /* AppIcon-1024.png in Resources */ = {isa = PBXBuildFile; fileRef = B100000100000000000009 /* AppIcon-1024.png */; };
+		A100000100000000000008 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = B100000100000000000010 /* AppIcon.icns */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -26,6 +27,7 @@
 		B100000100000000000007 /* GTasks.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GTasks.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B100000100000000000008 /* GoogleTasksAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleTasksAPI.swift; sourceTree = "<group>"; };
 		B100000100000000000009 /* AppIcon-1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon-1024.png"; sourceTree = "<group>"; };
+		B100000100000000000010 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -56,6 +58,7 @@
 				B100000100000000000004 /* PreferencesManager.swift */,
 				B100000100000000000008 /* GoogleTasksAPI.swift */,
 				B100000100000000000009 /* AppIcon-1024.png */,
+				B100000100000000000010 /* AppIcon.icns */,
 				B100000100000000000005 /* Assets.xcassets */,
 				B100000100000000000006 /* GTasks.entitlements */,
 			);
@@ -130,6 +133,7 @@
 			files = (
 				A100000100000000000005 /* Assets.xcassets in Resources */,
 			A100000100000000000007 /* AppIcon-1024.png in Resources */,
+			A100000100000000000008 /* AppIcon.icns in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -279,6 +283,7 @@
 				DEVELOPMENT_TEAM = QVS377H2PP;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GTasks/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -305,6 +310,7 @@
 				DEVELOPMENT_TEAM = QVS377H2PP;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GTasks/Info.plist;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
