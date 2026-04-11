@@ -14,9 +14,17 @@ A lightweight native macOS menu bar client for Google Tasks.
 - Resizable window — drag edges to resize, size persists across launches
 - Zoom — Cmd+/Cmd- for fine-grained zoom (5% steps), persists across launches
 - Overdue badge — red badge count on the menu bar icon for overdue tasks
-- Mac notifications — notifies when tasks become overdue
+- Reminder notifications — get macOS notifications at the exact reminder time you set
 - Launch at Login — toggle from right-click context menu
 - Persistent Google auth — sign in once, stays signed in
+
+### Notifications (works out of the box)
+
+GTasks scans your visible task list for reminder times (e.g., "Today, 3:00 PM") and schedules native macOS notifications at those exact times. No setup required.
+
+### Enhanced notifications (optional, with Google Tasks API)
+
+For additional features like overdue detection across ALL task lists and badge counts covering every list, you can optionally sign in with the Google Tasks API. See [API Setup](#api-setup-optional) below.
 
 ## Installation
 
@@ -49,9 +57,32 @@ open GTasks.xcodeproj
 | Reset zoom | Cmd+0 |
 | Reload | Cmd+R |
 
+## API Setup (Optional)
+
+To enable enhanced notifications (overdue detection across all lists, badge counts for all lists), you can connect your own Google Tasks API credentials:
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com)
+2. Create a new project (or use an existing one)
+3. Navigate to **APIs & Services > Library**, search for **Google Tasks API**, and enable it
+4. Go to **APIs & Services > Credentials > Create Credentials > OAuth Client ID**
+5. Select **Desktop application** as the application type
+6. Copy the **Client ID** and **Client Secret**
+7. In GTasks, right-click the menu bar icon > **Sign In for Notifications**
+8. Paste your Client ID and Client Secret in the dialog
+9. Sign in with your Google account in the browser
+
+Your credentials are stored securely in the macOS Keychain and never leave your machine.
+
+> **Note:** Google will show an "unverified app" warning during sign-in. Click **Advanced > Go to app** to proceed. This is normal for personal OAuth credentials.
+
 ## How it works
 
-GTasks wraps [Google Tasks embedded view](https://tasks.google.com/embed/) in a native macOS panel using SwiftUI and WKWebView. It injects CSS for dark mode support and layout adjustments, and periodically scans the page for overdue tasks to show badge counts and notifications.
+GTasks wraps [Google Tasks embedded view](https://tasks.google.com/embed/) in a native macOS panel using SwiftUI and WKWebView.
+
+- **Dark mode**: Injects CSS filter inversion when the system switches to dark mode
+- **Badge count**: Scans the page for overdue indicators (red-colored dates), or uses the Google Tasks API if signed in
+- **Reminder notifications**: Scans the DOM for exact reminder times and schedules macOS notifications at those times
+- **API integration**: Optional Google Tasks API polling for accurate overdue/due-today counts across all task lists
 
 ## License
 

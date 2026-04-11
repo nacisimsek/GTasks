@@ -12,6 +12,7 @@
 		A100000100000000000003 /* TasksWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000100000000000003 /* TasksWebView.swift */; };
 		A100000100000000000004 /* PreferencesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000100000000000004 /* PreferencesManager.swift */; };
 		A100000100000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000100000000000005 /* Assets.xcassets */; };
+		A100000100000000000006 /* GoogleTasksAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000100000000000008 /* GoogleTasksAPI.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,6 +23,7 @@
 		B100000100000000000005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B100000100000000000006 /* GTasks.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GTasks.entitlements; sourceTree = "<group>"; };
 		B100000100000000000007 /* GTasks.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GTasks.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B100000100000000000008 /* GoogleTasksAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleTasksAPI.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,6 +52,7 @@
 				B100000100000000000002 /* ContentView.swift */,
 				B100000100000000000003 /* TasksWebView.swift */,
 				B100000100000000000004 /* PreferencesManager.swift */,
+				B100000100000000000008 /* GoogleTasksAPI.swift */,
 				B100000100000000000005 /* Assets.xcassets */,
 				B100000100000000000006 /* GTasks.entitlements */,
 			);
@@ -137,6 +140,7 @@
 				A100000100000000000002 /* ContentView.swift in Sources */,
 				A100000100000000000003 /* TasksWebView.swift in Sources */,
 				A100000100000000000004 /* PreferencesManager.swift in Sources */,
+			A100000100000000000006 /* GoogleTasksAPI.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

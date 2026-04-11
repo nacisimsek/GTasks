@@ -19,17 +19,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var globalMonitor: Any?
     private var localMonitor: Any?
     private var appearanceObservation: NSKeyValueObservation?
-    private var notifiedTasks: Set<String> = []
-    private var isFirstScan = true
+    private var scheduledReminderIDs: Set<String> = []
     let webViewModel = WebViewModel()
     let prefs = PreferencesManager()
+    let tasksAPI = GoogleTasksAPI.shared
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         setupStatusItem()
         setupPanel()
         setupKeyboardShortcuts()
-        setupBadgeHandler()
+        setupBadgeHandlers()
         observeAppearanceChanges()
         requestNotificationPermission()
     }
@@ -154,12 +154,69 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
-    private func setupBadgeHandler() {
-        webViewModel.onBadgeUpdate = { [weak self] overdue, today, names in
+    private func setupBadgeHandlers() {
+        // DOM scanner fallback (runs when API is not signed in)
+        webViewModel.onBadgeUpdate = { [weak self] overdueCount, _ in
+            guard let self = self, !self.tasksAPI.isSignedIn else { return }
+            DispatchQueue.main.async { self.updateBadge(count: overdueCount) }
+        }
+
+        // API handler (takes over when signed in, stops DOM scanner)
+        tasksAPI.onBadgeUpdate = { [weak self] badgeCount, _, _ in
+            guard let self = self else { return }
             DispatchQueue.main.async {
-                self?.updateBadge(count: overdue)
-                self?.handleOverdueTasks(names: names)
+                self.webViewModel.stopPeriodicScan()
+                self.updateBadge(count: badgeCount)
             }
+        }
+
+        // Reminder time handler (always active — DOM is the only source for exact times)
+        webViewModel.onRemindersFound = { [weak self] reminders in
+            self?.scheduleReminderNotifications(reminders: reminders)
+        }
+    }
+
+    private func scheduleReminderNotifications(reminders: [ReminderInfo]) {
+        let center = UNUserNotificationCenter.current()
+        let now = Date()
+
+        // Remove previously scheduled reminder notifications
+        if !scheduledReminderIDs.isEmpty {
+            center.removePendingNotificationRequests(withIdentifiers: Array(scheduledReminderIDs))
+            scheduledReminderIDs.removeAll()
+        }
+
+        var scheduledCount = 0
+        for reminder in reminders {
+            let timeUntilFire = reminder.fireDate.timeIntervalSince(now)
+
+            // Only schedule if the reminder is in the future (within next 24h)
+            guard timeUntilFire > 0 && timeUntilFire < 86400 else { continue }
+
+            let content = UNMutableNotificationContent()
+            content.title = "Task Reminder"
+            content.body = reminder.taskName
+            content.sound = .default
+
+            let trigger = UNTimeIntervalNotificationTrigger(
+                timeInterval: timeUntilFire,
+                repeats: false
+            )
+
+            let id = "reminder-\(reminder.taskName.hashValue)"
+            scheduledReminderIDs.insert(id)
+
+            let request = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
+            center.add(request)
+            scheduledCount += 1
+
+            let formatter = DateFormatter()
+            formatter.dateFormat = "h:mm a"
+            print("[GTasks Reminders] Scheduled: \"\(reminder.taskName)\" at \(formatter.string(from: reminder.fireDate)) (in \(Int(timeUntilFire))s)")
+        }
+
+        if scheduledCount > 0 {
+            print("[GTasks Reminders] Total scheduled: \(scheduledCount) notifications")
         }
     }
 
@@ -170,7 +227,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if count > 0 {
             let text = count > 99 ? "99+" : "\(count)"
             button.attributedTitle = NSAttributedString(
-                string: " \(text)",
+                string: "\(text)",
                 attributes: [
                     .font: NSFont.monospacedSystemFont(ofSize: 9, weight: .bold),
                     .foregroundColor: NSColor.systemRed,
@@ -179,46 +236,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         } else {
             button.attributedTitle = NSAttributedString(string: "")
         }
-    }
-
-    private func handleOverdueTasks(names: [String]) {
-        // First scan: record existing overdue tasks without notifying
-        if isFirstScan {
-            notifiedTasks = Set(names)
-            isFirstScan = false
-            return
-        }
-
-        // Clean up completed tasks from tracked set
-        notifiedTasks = notifiedTasks.intersection(Set(names))
-
-        // Find tasks that are newly overdue
-        let newTasks = names.filter { !notifiedTasks.contains($0) }
-        guard !newTasks.isEmpty else { return }
-
-        // Track them
-        for name in newTasks {
-            notifiedTasks.insert(name)
-        }
-
-        // Send notification
-        let content = UNMutableNotificationContent()
-        content.sound = .default
-
-        if newTasks.count == 1 {
-            content.title = "Task Overdue"
-            content.body = newTasks[0]
-        } else {
-            content.title = "\(newTasks.count) Tasks Overdue"
-            content.body = newTasks.prefix(5).joined(separator: "\n")
-        }
-
-        let request = UNNotificationRequest(
-            identifier: "overdue-\(UUID().uuidString)",
-            content: content,
-            trigger: nil
-        )
-        UNUserNotificationCenter.current().add(request)
     }
 
     // MARK: Context Menu (Right-Click)
@@ -257,6 +274,23 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         menu.addItem(.separator())
 
+        // Google Tasks API sign-in
+        if tasksAPI.isSignedIn {
+            let statusItem = NSMenuItem(title: "Notifications: Active", action: nil, keyEquivalent: "")
+            statusItem.isEnabled = false
+            menu.addItem(statusItem)
+
+            let signOutItem = NSMenuItem(title: "Sign Out (Notifications)", action: #selector(signOutAPI), keyEquivalent: "")
+            signOutItem.target = self
+            menu.addItem(signOutItem)
+        } else {
+            let signInItem = NSMenuItem(title: "Sign In for Notifications", action: #selector(signInAPI), keyEquivalent: "")
+            signInItem.target = self
+            menu.addItem(signInItem)
+        }
+
+        menu.addItem(.separator())
+
         let reloadItem = NSMenuItem(title: "Reload", action: #selector(reloadPage), keyEquivalent: "r")
         reloadItem.target = self
         menu.addItem(reloadItem)
@@ -289,6 +323,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func toggleLaunchAtLogin() {
         prefs.launchAtLogin.toggle()
+    }
+
+    @objc private func signInAPI() { tasksAPI.signIn() }
+    @objc private func signOutAPI() {
+        tasksAPI.signOut(clearCreds: true)
+        // Restart DOM scanner as fallback
+        webViewModel.startPeriodicScan()
     }
 
     @objc private func zoomIn() { webViewModel.zoomIn() }
