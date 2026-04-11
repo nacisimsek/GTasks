@@ -314,7 +314,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         var options: [NSApplication.AboutPanelOptionKey: Any] = [
             .applicationName: "GTasks",
-            .applicationVersion: "0.2.1",
+            .applicationVersion: "0.2.2",
             .version: "2",
             .credits: NSAttributedString(
                 string: "Copyright \u{00A9} 2026 Naci Simsek",
@@ -354,7 +354,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     // MARK: Update Checker
 
-    private static let currentVersion = "0.2.1"
+    private static let currentVersion = "0.2.2"
     private static let releasesURL = "https://api.github.com/repos/nacisimsek/GTasks/releases/latest"
     private static let releasesPageURL = "https://github.com/nacisimsek/GTasks/releases/latest"
 
