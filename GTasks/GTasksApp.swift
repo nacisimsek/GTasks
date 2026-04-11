@@ -291,6 +291,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         menu.addItem(.separator())
 
+        let updateItem = NSMenuItem(title: "Check for Updates", action: #selector(checkForUpdates), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(updateItem)
+
         let reloadItem = NSMenuItem(title: "Reload", action: #selector(reloadPage), keyEquivalent: "r")
         reloadItem.target = self
         menu.addItem(reloadItem)
@@ -307,10 +311,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc private func showAbout() {
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.orderFrontStandardAboutPanel(options: [
+
+        var options: [NSApplication.AboutPanelOptionKey: Any] = [
             .applicationName: "GTasks",
-            .applicationVersion: "0.0.1",
-            .version: "1",
+            .applicationVersion: "0.2.0",
+            .version: "2",
             .credits: NSAttributedString(
                 string: "Copyright \u{00A9} 2026 Naci Simsek",
                 attributes: [
@@ -318,7 +323,17 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     .foregroundColor: NSColor.secondaryLabelColor,
                 ]
             ),
-        ])
+        ]
+
+        if let iconPath = Bundle.main.path(forResource: "AppIcon-1024", ofType: "png"),
+           let icon = NSImage(contentsOfFile: iconPath) {
+            options[.applicationIcon] = icon
+        } else if let icon = NSImage(named: "TasksIcon") {
+            // Fallback to menubar icon
+            options[.applicationIcon] = icon
+        }
+
+        NSApp.orderFrontStandardAboutPanel(options: options)
     }
 
     @objc private func toggleLaunchAtLogin() {
@@ -336,6 +351,76 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func zoomOut() { webViewModel.zoomOut() }
     @objc private func resetZoom() { webViewModel.resetZoom() }
     @objc private func reloadPage() { webViewModel.reload() }
+
+    // MARK: Update Checker
+
+    private static let currentVersion = "0.2.0"
+    private static let releasesURL = "https://api.github.com/repos/nacisimsek/GTasks/releases/latest"
+    private static let releasesPageURL = "https://github.com/nacisimsek/GTasks/releases/latest"
+
+    private var appIcon: NSImage? {
+        if let path = Bundle.main.path(forResource: "AppIcon-1024", ofType: "png") {
+            return NSImage(contentsOfFile: path)
+        }
+        return nil
+    }
+
+    @objc private func checkForUpdates() {
+        var request = URLRequest(url: URL(string: Self.releasesURL)!)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+
+        URLSession.shared.dataTask(with: request) { [weak self] data, _, error in
+            DispatchQueue.main.async {
+                guard let data = data, error == nil,
+                      let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let tagName = json["tag_name"] as? String else {
+                    let alert = NSAlert()
+                    alert.messageText = "Update Check Failed"
+                    alert.informativeText = "Could not reach GitHub. Check your internet connection."
+                    alert.alertStyle = .warning
+                    alert.icon = self?.appIcon
+                    alert.runModal()
+                    return
+                }
+
+                let latestVersion = tagName.trimmingCharacters(in: CharacterSet(charactersIn: "v"))
+                if self?.isNewerVersion(latestVersion, than: Self.currentVersion) == true {
+                    let alert = NSAlert()
+                    alert.messageText = "Update Available"
+                    alert.informativeText = "GTasks v\(latestVersion) is available. You are running v\(Self.currentVersion)."
+                    alert.addButton(withTitle: "Download")
+                    alert.addButton(withTitle: "Later")
+                    alert.alertStyle = .informational
+                    alert.icon = self?.appIcon
+
+                    NSApp.activate(ignoringOtherApps: true)
+                    if alert.runModal() == .alertFirstButtonReturn {
+                        NSWorkspace.shared.open(URL(string: Self.releasesPageURL)!)
+                    }
+                } else {
+                    let alert = NSAlert()
+                    alert.messageText = "You're Up to Date"
+                    alert.informativeText = "GTasks v\(Self.currentVersion) is the latest version."
+                    alert.alertStyle = .informational
+                    alert.icon = self?.appIcon
+                    NSApp.activate(ignoringOtherApps: true)
+                    alert.runModal()
+                }
+            }
+        }.resume()
+    }
+
+    private func isNewerVersion(_ remote: String, than local: String) -> Bool {
+        let r = remote.split(separator: ".").compactMap { Int($0) }
+        let l = local.split(separator: ".").compactMap { Int($0) }
+        for i in 0..<max(r.count, l.count) {
+            let rv = i < r.count ? r[i] : 0
+            let lv = i < l.count ? l[i] : 0
+            if rv > lv { return true }
+            if rv < lv { return false }
+        }
+        return false
+    }
 
     // MARK: Dark Mode
 

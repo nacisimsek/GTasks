@@ -13,6 +13,7 @@
 		A100000100000000000004 /* PreferencesManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000100000000000004 /* PreferencesManager.swift */; };
 		A100000100000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B100000100000000000005 /* Assets.xcassets */; };
 		A100000100000000000006 /* GoogleTasksAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = B100000100000000000008 /* GoogleTasksAPI.swift */; };
+		A100000100000000000007 /* AppIcon-1024.png in Resources */ = {isa = PBXBuildFile; fileRef = B100000100000000000009 /* AppIcon-1024.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +25,7 @@
 		B100000100000000000006 /* GTasks.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GTasks.entitlements; sourceTree = "<group>"; };
 		B100000100000000000007 /* GTasks.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GTasks.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B100000100000000000008 /* GoogleTasksAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleTasksAPI.swift; sourceTree = "<group>"; };
+		B100000100000000000009 /* AppIcon-1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon-1024.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -53,6 +55,7 @@
 				B100000100000000000003 /* TasksWebView.swift */,
 				B100000100000000000004 /* PreferencesManager.swift */,
 				B100000100000000000008 /* GoogleTasksAPI.swift */,
+				B100000100000000000009 /* AppIcon-1024.png */,
 				B100000100000000000005 /* Assets.xcassets */,
 				B100000100000000000006 /* GTasks.entitlements */,
 			);
@@ -126,6 +129,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A100000100000000000005 /* Assets.xcassets in Resources */,
+			A100000100000000000007 /* AppIcon-1024.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
